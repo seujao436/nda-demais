@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aranha Seguidora de Mouse</title>
+    <style>
+        /* CSS para preparar o ambiente */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0; /* Cor de fundo para a página */
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Esconde as barras de rolagem */
+            cursor: crosshair; /* Muda o cursor para uma mira */
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #333;
+        }
+
+        /* Estilo da aranha (nosso elemento principal) */
+        #spider {
+            position: absolute; /* Permite que a aranha se mova livremente pela tela */
+            width: 50px;
+            height: 50px;
+            /* Evita que a aranha bloqueie eventos do mouse em outros elementos */
+            pointer-events: none;
+            /* Centraliza a rotação e o posicionamento no meio da imagem */
+            transform-origin: center;
+        }
+
+        /* Estilo para o texto de instrução */
+        .info-text {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Elemento SVG (Gráfico Vetorial) que representa nossa aranha. -->
+    <svg id="spider" viewBox="0 0 100 100">
+        <g fill="#2c2c2c">
+            <!-- Corpo da Aranha -->
+            <ellipse cx="50" cy="50" rx="15" ry="20"/>
+            <!-- Cabeça -->
+            <circle cx="50" cy="30" r="10"/>
+            <!-- Pernas (Lado Esquerdo) -->
+            <path d="M50,50 Q30,20 10,10"/>
+            <path d="M50,50 Q30,40 5,40"/>
+            <path d="M50,50 Q30,60 5,60"/>
+            <path d="M50,50 Q30,80 10,90"/>
+            <!-- Pernas (Lado Direito) -->
+            <path d="M50,50 Q70,20 90,10"/>
+            <path d="M50,50 Q70,40 95,40"/>
+            <path d="M50,50 Q70,60 95,60"/>
+            <path d="M50,50 Q70,80 90,90"/>
+        </g>
+        <style>
+            #spider path, #spider ellipse, #spider circle {
+                stroke: #2c2c2c;
+                stroke-width: 4;
+                fill: none;
+                stroke-linecap: round;
+            }
+        </style>
+    </svg>
+
+    <div class="info-text">
+        <h1>Aranha de Estimação Digital</h1>
+        <p>Mova o mouse ou o dedo pela tela para ver o que acontece!</p>
+    </div>
+
+    <script>
+        // --- LÓGICA JAVASCRIPT ---
+
+        const spider = document.getElementById('spider');
+
+        let spiderState = {
+            x: window.innerWidth / 2,
+            y: window.innerHeight / 2,
+            angle: 0,
+        };
+
+        let target = {
+            x: window.innerWidth / 2,
+            y: window.innerHeight / 2,
+        };
+
+        const easeFactor = 0.08;
+
+        // --- AJUSTE PARA MOBILE ---
+        // Criamos uma função única para atualizar o alvo.
+        function updateTarget(event) {
+            // Previne o comportamento padrão do toque (como rolar a página)
+            event.preventDefault();
+
+            // Verifica se é um evento de toque
+            if (event.touches) {
+                target.x = event.touches[0].clientX;
+                target.y = event.touches[0].clientY;
+            } else { // Senão, é um evento de mouse
+                target.x = event.clientX;
+                target.y = event.clientY;
+            }
+        }
+
+        // Adicionamos "ouvintes" para mouse E para toque
+        window.addEventListener('mousemove', updateTarget);
+        window.addEventListener('touchmove', updateTarget);
+        window.addEventListener('touchstart', updateTarget); // Adicionado para resposta imediata ao primeiro toque
+
+        function animateSpider() {
+            const dx = target.x - spiderState.x;
+            const dy = target.y - spiderState.y;
+
+            const targetAngle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+            spiderState.angle = targetAngle;
+
+            spiderState.x += dx * easeFactor;
+            spiderState.y += dy * easeFactor;
+
+            spider.style.transform = `translate(${spiderState.x - 25}px, ${spiderState.y - 25}px) rotate(${spiderState.angle}deg)`;
+
+            requestAnimationFrame(animateSpider);
+        }
+
+        animateSpider();
+
+    </script>
+</body>
+</html>
